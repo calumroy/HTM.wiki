@@ -1,7 +1,7 @@
 # The sequence Pooler functions
 The sequence pooler is outlined below with the followig functions. (Note this is old code and closely resembles Numetas white paper on the HTM)
 
-```
+```python
     def randomActiveSynapses(self, c, i, s, timeStep):
         # Randomly add self.newSynapseCount-len(synapses) number of Synapses
         # that connect with cells that are active
@@ -39,7 +39,7 @@ The sequence pooler is outlined below with the followig functions. (Note this is
         return random.sample(synapseList, numNewSynapses)
 ```
 
-```
+```python
     def getActiveSegment(self, c, i, t):
         # Returns a sequence segment if there are none
         # then returns the most active segment
