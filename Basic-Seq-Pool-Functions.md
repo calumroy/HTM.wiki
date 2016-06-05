@@ -2,6 +2,60 @@
 The sequence pooler is outlined below with the followig functions. (Note this is old code and closely resembles Numetas white paper on the HTM)
 
 ```python
+    def deleteSegments(self, c, i):
+        # Delete the segments that have no synapses in them.
+        # Also delete the most unused segments if too many exist.
+        # This should only be done before or after learning since a
+        # segments index in a cells segments list is used for learning.
+        deleteSegments = []
+        # This is a list of the indicies of the segments that will be deleted
+        #print "Delete seg in Cell i = %s" % i
+        for s in range(len(c.cells[i].segments)):
+            if len(c.cells[i].segments[s].synapses) == 0:
+                deleteSegments.append(c.cells[i].segments[s])
+        for d in deleteSegments:
+            c.cells[i].segments.remove(d)
+
+        deleteSegments = []
+        numSegments = len(c.cells[i].segments)
+        if numSegments > self.maxNumSegments:
+            # The max number of segments allowed has been reached.
+            # Find the most unused segment and delete it.
+            deleteSegments = self.findLeastUsedSeg(c, i)
+        for d in deleteSegments:
+            c.cells[i].segments.remove(d)
+
+    def findLeastUsedSeg(self, c, i):
+        # Find the most unused segment from the column c cell i
+        # segments list. Return it in a list.
+        leastUsedSeg = []
+        unusedSegment = None
+        oldestTime = None
+
+        for s in c.cells[i].segments:
+            if (((s.sequenceSegment < oldestTime) and s.sequenceSegment != 0)
+               or oldestTime is None):
+                oldestTime = s.sequenceSegment
+                unusedSegment = s
+        leastUsedSeg = [unusedSegment]
+        return leastUsedSeg
+
+    def deleteWeakSynapses(self, c, i, segIndex):
+        # Delete the synapses that have a permanence
+        # value that is too low from the segment.
+        deleteActiveSynapses = []
+        # This is a list of the indicies of the
+        # active synapses that will be deleted
+        for syn in c.cells[i].segments[segIndex].synapses:
+            if syn.permanence < self.connectPermanence:
+                deleteActiveSynapses.append(syn)
+        for d in deleteActiveSynapses:
+            c.cells[i].segments[segIndex].synapses.remove(d)
+        #print "     deleted %s number of synapses"%(len(deleteActiveSynapses))
+
+```
+
+```python
     def randomActiveSynapses(self, c, i, s, timeStep):
         # Randomly add self.newSynapseCount-len(synapses) number of Synapses
         # that connect with cells that are active
